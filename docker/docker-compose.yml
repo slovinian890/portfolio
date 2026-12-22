@@ -7,10 +7,14 @@ services:
       dockerfile: docker/Dockerfile
     container_name: filipsinjur-web
     restart: unless-stopped
+    depends_on:
+      - filipsinjur-stats
     networks:
       - traefik
+      - stats
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
       # Main domain routing
       - "traefik.http.routers.filipsinjur-web.rule=Host(`filipsinjur.com`) || Host(`www.filipsinjur.com`)"
       - "traefik.http.routers.filipsinjur-web.entrypoints=websecure"
@@ -23,6 +27,22 @@ services:
       - "traefik.http.middlewares.filipsinjur-www-redirect.redirectregex.replacement=https://filipsinjur.com/$${1}"
       - "traefik.http.middlewares.filipsinjur-www-redirect.redirectregex.permanent=true"
 
+  filipsinjur-stats:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.stats
+    container_name: filipsinjur-stats
+    restart: unless-stopped
+    networks:
+      - stats
+    environment:
+      FACEIT_API_KEY: ${FACEIT_API_KEY:-}
+      FACEIT_NICKNAME: ${FACEIT_NICKNAME:-}
+      REVENUECAT_API_KEY: ${REVENUECAT_API_KEY:-}
+      REVENUECAT_PROJECT_ID: ${REVENUECAT_PROJECT_ID:-}
+      REVENUECAT_METRICS: ${REVENUECAT_METRICS:-mrr,active_subscriptions}
+
 networks:
+  stats:
   traefik:
     external: true 
