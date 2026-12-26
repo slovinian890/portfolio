@@ -9,8 +9,8 @@
   <meta name="keywords" content="Filip Sinjur, software developer, AI, mobile app development, React Native, UI/UX designer, JavaScript, web developer, portfolio">
   <meta name="author" content="Filip Sinjur">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#071f15">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230d3324'/%3E%3Ccircle cx='32' cy='32' r='29' fill='none' stroke='%23cfdd4c' stroke-width='2.5'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='30' fill='%23f3efe0' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0a1628">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23102448'/%3E%3Ccircle cx='32' cy='32' r='29' fill='none' stroke='%235a91ff' stroke-width='2.5'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='30' fill='%23ffffff' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 
   <meta property="og:title" content="Filip Sinjur - Software Developer | AI, Mobile & UI/UX">
   <meta property="og:description" content="Software developer passionate about AI and mobile app development, with a strong focus on thoughtful interface design. Co-founder of Noctrify.">
@@ -51,7 +51,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -103,19 +103,7 @@
         </div>
       </div>
 
-      <div class="stamp" aria-hidden="true">
-        <svg viewBox="0 0 220 220" class="stamp-spin">
-          <defs>
-            <path id="stampPath" d="M110,110 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0" />
-          </defs>
-          <circle cx="110" cy="110" r="106" class="stamp-ring" />
-          <text class="stamp-text">
-            <textPath href="#stampPath" startOffset="0%">AVAILABLE FOR WORK ✦ AI · MOBILE · UI/UX ✦ </textPath>
-          </text>
-        </svg>
-        <span class="stamp-core">FS</span>
-      </div>
-
+      <div class="hero-layout">
       <div class="hero-inner">
         <p class="eyebrow reveal-up">Software Developer — AI · Mobile · UI/UX</p>
 
@@ -138,6 +126,75 @@
             <span>Get in touch</span>
           </a>
         </div>
+      </div>
+
+      <div class="hero-side">
+      <div class="stamp" aria-hidden="true">
+        <svg viewBox="0 0 220 220" class="stamp-spin">
+          <defs>
+            <path id="stampPath" d="M110,110 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0" />
+          </defs>
+          <circle cx="110" cy="110" r="106" class="stamp-ring" />
+          <text class="stamp-text">
+            <textPath href="#stampPath" startOffset="0%">AVAILABLE FOR WORK ✦ AI · MOBILE · UI/UX ✦ </textPath>
+          </text>
+        </svg>
+        <span class="stamp-core">FS</span>
+      </div>
+
+      <aside class="stats" id="stats" aria-label="Live stats">
+        <header class="stats-head">
+          <h2>Lately</h2>
+          <p id="statsUpdated"></p>
+        </header>
+
+        <section class="stat" data-source="github" hidden>
+          <div class="stat-top">
+            <a class="stat-name" data-profile target="_blank" rel="noopener"><svg class="stat-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a>
+            <p class="stat-figure"><strong data-field="total"></strong> contributions in the last year</p>
+          </div>
+          <div class="heatmap" role="img"></div>
+          <p class="stat-latest">Last push <a data-latest target="_blank" rel="noopener"></a> <time></time></p>
+        </section>
+
+        <section class="stat" data-source="leetcode" hidden>
+          <div class="stat-top">
+            <a class="stat-name" data-profile target="_blank" rel="noopener"><svg class="stat-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg>LeetCode</a>
+          </div>
+          <div class="solved">
+            <div class="solved-ring">
+              <svg viewBox="0 0 100 100" role="img"></svg>
+              <p aria-hidden="true"><strong></strong><span></span></p>
+            </div>
+            <div class="solved-levels">
+              <button type="button" data-level="easy"><span>Easy</span><strong></strong></button>
+              <button type="button" data-level="medium"><span>Medium</span><strong></strong></button>
+              <button type="button" data-level="hard"><span>Hard</span><strong></strong></button>
+            </div>
+          </div>
+          <p class="heatmap-label"></p>
+          <div class="heatmap" role="img"></div>
+          <p class="stat-latest">Last solved <a data-latest target="_blank" rel="noopener"></a> <time></time></p>
+        </section>
+
+        <section class="stat" data-source="faceit" hidden>
+          <div class="stat-top">
+            <a class="stat-name" data-profile target="_blank" rel="noopener"><svg class="stat-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.999 2.705a.167.167 0 00-.312-.1 1141.27 1141.27 0 00-6.053 9.375H.218c-.221 0-.301.282-.11.352 7.227 2.73 17.667 6.836 23.5 9.134.15.06.39-.08.39-.18z"/></svg>FACEIT</a>
+            <p class="stat-figure"><strong data-field="total"></strong> Elo in CS2</p>
+          </div>
+          <dl class="stat-split"></dl>
+        </section>
+
+        <section class="stat" data-source="revenuecat" hidden>
+          <div class="stat-top">
+            <span class="stat-name"><svg class="stat-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3036.3999c-1.5246 0-3.2129.1508-4.303.4136v14.9997c.3083.1722.8432.28 1.5632.28.7404 0 1.2553-.1072 1.5433-.28v-5.2323a14.8588 14.8588 0 0 0 2.121.1512h.3294l2.8604 5.0588c.432.195 1.0288.3024 1.9348.3024.8033 0 1.38-.1104 1.6476-.3024l-3.437-5.8358c1.4195-.8004 2.326-2.2698 2.326-4.4964C10.8894 1.827 8.4232.4 4.3037.4zm15.4543 0c-1.3788 0-2.624.2707-3.6901.7945-2.4552 1.203-3.9609 3.7376-3.9609 7.3627 0 4.8245 2.6552 7.7155 7.1659 7.7155.9 0 1.5868-.3014 2.005.2554.4194.5568-.3582 1.2165-.7746 1.5105-1.6338 1.1544-5.7217-.1024-9.4908-.4804C5.5994 17.015.9264 16.3009.146 19.1928c-.4104 1.5264.1225 2.5013.6421 3.0503 1.044 1.1046 2.882 1.357 4.344 1.357a13.959 13.959 0 0 0 2.0508-.1558 1.311 1.311 0 0 0 1.023-.8063c.1674-.4254.0861-.904-.212-1.2562a1.3464 1.3464 0 0 0-1.2352-.4523c-1.5012.2706-3.6213.8685-4.4343.0105-.2748-.291-.2268-1.0037 0-1.2257.6048-.8748 4.493-.5393 8.4127-.0293 4.329.4344 8.4023 1.8609 10.945.6351.9955-.48 2.318-1.1941 2.318-3.792h-.0012c0-1.1473-.1489-2.274-.4476-3.3797-1.3818.1872-2.4783.2857-3.2883.2941-2.845 0-4.869-1.4484-4.869-5.0963 0-3.648 2.0461-5.1573 5.0179-5.1573 1.2011 0 2.129.2512 3.1405.7336.1062-.9234-.1058-2.1605-.5906-2.8523-.78-.4608-2.0014-.6703-3.2038-.6703zM4.51 3.1889c2.0579 0 3.2108.7111 3.2108 2.4421 0 1.6824-1.0912 2.3554-2.8816 2.3554a10.2838 10.2838 0 0 1-1.7706-.1511V3.3166a7.7782 7.7782 0 0 1 1.4413-.1277z"/></svg>RevenueCat</span>
+          </div>
+          <dl class="stat-split"></dl>
+        </section>
+
+        <span class="heat-tip" id="heatTip" aria-hidden="true" hidden></span>
+      </aside>
+      </div>
       </div>
 
       <a class="scroll-cue" href="#about" data-link aria-label="Scroll to About">
@@ -198,10 +255,10 @@
       <div class="group-label reveal"><span class="pin-dot" aria-hidden="true"></span>Currently building</div>
 
       <div class="project-grid pinned-grid">
-        <article class="project-card pinned reveal" data-accent="rust">
+        <article class="project-card pinned reveal" data-accent="blue">
           <svg class="pin-icon" viewBox="0 0 28 42" aria-hidden="true">
-            <line x1="15" y1="18" x2="7" y2="38" stroke="#15170f" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="15" cy="12" r="11" fill="#f8f3e5" stroke="#15170f" stroke-width="2"/>
+            <line x1="15" y1="18" x2="7" y2="38" stroke="#0a1628" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="15" cy="12" r="11" fill="#d1ddf0" stroke="#0a1628" stroke-width="2"/>
             <circle cx="11.5" cy="8.5" r="3" fill="#ffffff" opacity=".55"/>
           </svg>
           <div class="card-swatch">
@@ -224,10 +281,10 @@
           </div>
         </article>
 
-        <article class="project-card pinned reveal" data-accent="sky" style="--d:1">
+        <article class="project-card pinned reveal" data-accent="azure-light" style="--d:1">
           <svg class="pin-icon pin-right" viewBox="0 0 28 42" aria-hidden="true">
-            <line x1="15" y1="18" x2="23" y2="38" stroke="#15170f" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="15" cy="12" r="11" fill="#f8f3e5" stroke="#15170f" stroke-width="2"/>
+            <line x1="15" y1="18" x2="23" y2="38" stroke="#0a1628" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="15" cy="12" r="11" fill="#d1ddf0" stroke="#0a1628" stroke-width="2"/>
             <circle cx="18.5" cy="8.5" r="3" fill="#ffffff" opacity=".55"/>
           </svg>
           <div class="card-swatch">
@@ -254,7 +311,7 @@
       <div class="group-label reveal">Shipped &amp; elsewhere</div>
 
       <div class="project-grid standard-grid">
-        <article class="project-card reveal" data-accent="gold">
+        <article class="project-card reveal" data-accent="pale">
           <div class="card-swatch">
             <span class="crop-mark cm-tl"></span>
             <span class="crop-mark cm-br"></span>
@@ -274,7 +331,7 @@
           </div>
         </article>
 
-        <article class="project-card reveal" data-accent="green">
+        <article class="project-card reveal" data-accent="navy">
           <div class="card-swatch">
             <span class="crop-mark cm-tl"></span>
             <span class="crop-mark cm-br"></span>
@@ -294,7 +351,7 @@
           </div>
         </article>
 
-        <article class="project-card reveal" data-accent="lime">
+        <article class="project-card reveal" data-accent="azure">
           <div class="card-swatch">
             <span class="crop-mark cm-tl"></span>
             <span class="crop-mark cm-br"></span>
@@ -406,6 +463,6 @@
     <a href="#home" data-link>Back to top ↑</a>
   </footer>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

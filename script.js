@@ -124,6 +124,221 @@ if (isFinePointer) {
   });
 }
 
+// ---------- Live stats panel ----------
+const statsEl = document.getElementById('stats');
+const statsUpdated = document.getElementById('statsUpdated');
+const heatTip = document.getElementById('heatTip');
+const STATS_POLL_MS = 5 * 60 * 1000;
+let statsUpdatedAt = null;
+
+function timeAgo(iso) {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (minutes < 1) return 'just now';
+  const format = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  if (minutes < 60) return format.format(-minutes, 'minute');
+  if (minutes < 60 * 24) return format.format(-Math.round(minutes / 60), 'hour');
+  return format.format(-Math.round(minutes / 1440), 'day');
+}
+
+function showUpdated() {
+  if (statsUpdatedAt) statsUpdated.textContent = `Live numbers, updated ${timeAgo(statsUpdatedAt)}`;
+}
+
+function fillSplit(root, pairs) {
+  root.querySelector('.stat-split').replaceChildren(
+    ...pairs.filter(([, value]) => value != null).map(([label, value]) => {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = label;
+      dd.textContent = value;
+      row.append(dt, dd);
+      return row;
+    })
+  );
+}
+
+function fillCommon(root, { total, profile, latest }) {
+  const figure = root.querySelector('[data-field="total"]');
+  if (figure && total != null) figure.textContent = total.toLocaleString('en');
+  if (profile) root.querySelector('[data-profile]').href = profile;
+  const line = root.querySelector('.stat-latest');
+  if (!line) return;
+  line.hidden = !latest;
+  if (!latest) return;
+  const link = line.querySelector('[data-latest]');
+  link.textContent = latest.name;
+  link.href = latest.url;
+  line.querySelector('time').dateTime = latest.at;
+  line.querySelector('time').textContent = timeAgo(latest.at);
+}
+
+// Rolls a number from what it currently shows to its new value.
+function countTo(el, value, duration) {
+  cancelAnimationFrame(el.countFrame);
+  const from = Number(el.dataset.shown || 0);
+  const show = (n) => { el.dataset.shown = n; el.textContent = n.toLocaleString('en'); };
+  if (from === value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return show(value);
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(Math.max((now - start) / duration, 0), 1);
+    show(Math.round(from + (value - from) * (1 - (1 - t) ** 3)));
+    if (t < 1) el.countFrame = requestAnimationFrame(step);
+  };
+  el.countFrame = requestAnimationFrame(step);
+}
+
+// LeetCode ring: segments are each difficulty's share of solved problems.
+const solvedRing = (() => {
+  const root = document.querySelector('.solved');
+  const ring = root.querySelector('.solved-ring');
+  const svg = ring.querySelector('svg');
+  const figure = ring.querySelector('strong');
+  const caption = ring.querySelector('span');
+  const buttons = [...root.querySelectorAll('button')];
+  const RADIUS = 44;
+  const LENGTH = 2 * Math.PI * RADIUS;
+  const GAP = 2;
+  let solved = null;
+  let seen = false;
+
+  const arcs = buttons.map((button) => {
+    const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    Object.entries({ cx: 50, cy: 50, r: RADIUS, 'data-level': button.dataset.level, 'stroke-dasharray': `0 ${LENGTH}` })
+      .forEach(([name, value]) => arc.setAttribute(name, value));
+    svg.append(arc);
+    return arc;
+  });
+
+  function pick(level) {
+    if (!solved || !seen) return;
+    ring.classList.toggle('has-pick', Boolean(level));
+    [...arcs, ...buttons].forEach((el) => el.classList.toggle('is-picked', el.dataset.level === level));
+    caption.textContent = level || 'solved';
+    countTo(figure, level ? solved[level] : solved.all, 350);
+  }
+
+  function draw() {
+    if (!solved || !seen) return;
+    let offset = 0;
+    arcs.forEach((arc, i) => {
+      const share = (solved[arc.dataset.level] / solved.all) * LENGTH || 0;
+      arc.setAttribute('stroke-dasharray', `${Math.max(share - GAP, 0)} ${LENGTH}`);
+      arc.setAttribute('stroke-dashoffset', -offset);
+      offset += share;
+      countTo(buttons[i].querySelector('strong'), solved[arc.dataset.level], 1100);
+    });
+    if (ring.classList.contains('has-pick')) return;
+    caption.textContent = 'solved';
+    countTo(figure, solved.all, 1100);
+  }
+
+  buttons.forEach((button) => {
+    const { level } = button.dataset;
+    button.addEventListener('pointerenter', () => pick(level));
+    button.addEventListener('focus', () => pick(level));
+    button.addEventListener('click', () => pick(level));
+    button.addEventListener('blur', () => pick(null));
+  });
+  root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pick(null); });
+
+  // Wait until the ring is on screen, so phones see it count up too.
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    seen = true;
+    draw();
+  }, { threshold: 0.4 }).observe(ring);
+
+  return {
+    update(next) {
+      solved = next;
+      svg.setAttribute('aria-label', `${next.all} LeetCode problems solved`);
+      draw();
+    },
+  };
+})();
+
+function fillHeatmap(root, days, noun) {
+  const plural = (n) => `${n ? n.toLocaleString('en') : 'No'} ${noun}${n === 1 ? '' : 's'}`;
+  const map = root.querySelector('.heatmap');
+  const summary = `${plural(days.reduce((sum, day) => sum + day.count, 0))} in the last 26 weeks`;
+  map.setAttribute('aria-label', `Daily activity: ${summary}`);
+  const label = root.querySelector('.heatmap-label');
+  if (label) label.textContent = summary;
+  map.replaceChildren(...days.map((day) => {
+    const cell = document.createElement('i');
+    const date = new Date(day.date).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    cell.dataset.level = day.level;
+    cell.dataset.tip = `${plural(day.count)}, ${date}`;
+    return cell;
+  }));
+}
+
+const statRenderers = {
+  github(root, data) {
+    fillCommon(root, { total: data.total, profile: `https://github.com/${data.user}`, latest: data.latest });
+    fillHeatmap(root, data.days, 'contribution');
+  },
+  leetcode(root, data) {
+    fillCommon(root, { profile: `https://leetcode.com/u/${data.user}`, latest: data.latest });
+    solvedRing.update(data.solved);
+    fillHeatmap(root, data.days, 'submission');
+  },
+  faceit(root, data) {
+    fillCommon(root, { total: data.elo, profile: `https://www.faceit.com/en/players/${encodeURIComponent(data.user)}` });
+    fillSplit(root, [['level', data.level], ['K/D', data.kd], ['win rate', data.winRate && `${data.winRate}%`]]);
+  },
+  revenuecat(root, data) {
+    fillSplit(root, data.metrics.map((metric) => {
+      const value = Number(metric.value).toLocaleString('en', { maximumFractionDigits: 0 });
+      const isMoney = metric.unit && metric.unit !== '#';
+      return [metric.name, isMoney ? `${metric.unit}${value}` : value];
+    }));
+  },
+};
+
+async function loadStats() {
+  try {
+    const res = await fetch('/api/stats');
+    if (!res.ok) return;
+    const stats = await res.json();
+    const shown = Object.keys(statRenderers).filter((name) => stats[name]);
+    if (!shown.length) return;
+    Object.entries(statRenderers).forEach(([name, render]) => {
+      const root = statsEl.querySelector(`[data-source="${name}"]`);
+      root.hidden = !stats[name];
+      if (stats[name]) render(root, stats[name]);
+    });
+    // Report the oldest source, so the label never claims to be fresher than the data.
+    statsUpdatedAt = shown.map((name) => stats[name].updatedAt).sort()[0];
+    showUpdated();
+    statsEl.classList.add('is-ready');
+  } catch {
+    // Offline or service down: keep whatever is already on screen.
+  }
+}
+
+if (statsEl) {
+  loadStats();
+  setInterval(() => { if (!document.hidden) loadStats(); }, STATS_POLL_MS);
+  setInterval(showUpdated, 60 * 1000);
+
+  statsEl.addEventListener('pointerover', (e) => {
+    const cell = e.target.closest('.heatmap i');
+    heatTip.hidden = !cell;
+    if (!cell) return;
+    heatTip.textContent = cell.dataset.tip;
+    const box = statsEl.getBoundingClientRect();
+    const rect = cell.getBoundingClientRect();
+    const half = heatTip.offsetWidth / 2;
+    const x = rect.left - box.left + rect.width / 2;
+    heatTip.style.left = `${Math.min(Math.max(x, half + 8), box.width - half - 8)}px`;
+    heatTip.style.top = `${rect.top - box.top}px`;
+  });
+  statsEl.addEventListener('pointerleave', () => { heatTip.hidden = true; });
+}
+
 // ---------- Footer year ----------
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
