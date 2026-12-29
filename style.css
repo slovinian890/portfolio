@@ -640,13 +640,32 @@ section {
   gap: 3px;
   margin-top: 14px;
 }
+.heatmap-label, .stat-figure strong { font-variant-numeric: tabular-nums; }
+.stat-figure strong { display: inline-block; }
 .heatmap-label { margin-top: 16px; font-size: 0.82rem; color: var(--on-navy-dim); }
 .heatmap-label + .heatmap { margin-top: 8px; }
-.heatmap i { aspect-ratio: 1; border-radius: 3px; background: #1b3765; }
-.heatmap i[data-level="1"] { background: #0f5a35; }
-.heatmap i[data-level="2"] { background: #12823f; }
-.heatmap i[data-level="3"] { background: #26a641; }
-.heatmap i[data-level="4"] { background: #39d353; }
+.heatmap i { --flash: #26487f; aspect-ratio: 1; border-radius: 3px; background: #1b3765; }
+.heatmap i[data-level="1"] { --flash: #5fae83; background: #0f5a35; }
+.heatmap i[data-level="2"] { --flash: #74d398; background: #12823f; }
+.heatmap i[data-level="3"] { --flash: #8df0a8; background: #26a641; }
+.heatmap i[data-level="4"] { --flash: #b9fbc8; background: #39d353; }
+/* wave of light: cells flash, swell and settle, then a faint glint follows */
+.heatmap.is-waiting i { background: #1b3765; }
+.heatmap.is-sweeping i { animation: cellFlash .52s var(--wave) backwards; }
+.heatmap.is-sweeping i:not([data-level="0"]) {
+  animation: cellLight .52s var(--wave) backwards, cellGlint .5s calc(var(--wave) + 1.3s);
+}
+@keyframes cellFlash {
+  35% { background: var(--flash); }
+}
+@keyframes cellLight {
+  0% { background: #1b3765; transform: none; box-shadow: 0 0 0 transparent; animation-timing-function: ease-out; }
+  35% { background: var(--flash); transform: scale(1.16); box-shadow: 0 0 10px rgba(57, 211, 83, 0.45); animation-timing-function: ease-in-out; }
+  100% { transform: none; box-shadow: 0 0 0 transparent; }
+}
+@keyframes cellGlint {
+  40% { filter: brightness(1.3); }
+}
 .heatmap i:hover { outline: 1.5px solid var(--on-navy); outline-offset: 1px; }
 .heat-tip {
   position: absolute;
@@ -1186,5 +1205,6 @@ section {
   .blob, .scroll-cue-line::after, .stamp-spin, .pin-dot::after, .status-dot::after { animation: none !important; }
   .stats { transition: none; transform: none; }
   .solved-ring circle { transition: none; }
+  .heatmap.is-sweeping i, .heatmap.is-sweeping i:not([data-level="0"]) { animation: none; }
   .reveal, .reveal-up, .reveal-line { transition: none !important; opacity: 1 !important; transform: none !important; }
 }

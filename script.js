@@ -173,16 +173,19 @@ function fillCommon(root, { total, profile, latest }) {
   line.querySelector('time').textContent = timeAgo(latest.at);
 }
 
+const easeOut = (t) => 1 - (1 - t) ** 3;
+const linear = (t) => t;
+
 // Rolls a number from what it currently shows to its new value.
-function countTo(el, value, duration) {
+function countTo(el, value, duration, { delay = 0, ease = easeOut } = {}) {
   cancelAnimationFrame(el.countFrame);
   const from = Number(el.dataset.shown || 0);
   const show = (n) => { el.dataset.shown = n; el.textContent = n.toLocaleString('en'); };
   if (from === value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return show(value);
-  const start = performance.now();
+  const start = performance.now() + delay;
   const step = (now) => {
     const t = Math.min(Math.max((now - start) / duration, 0), 1);
-    show(Math.round(from + (value - from) * (1 - (1 - t) ** 3)));
+    show(Math.round(from + (value - from) * ease(t)));
     if (t < 1) el.countFrame = requestAnimationFrame(step);
   };
   el.countFrame = requestAnimationFrame(step);
@@ -259,17 +262,58 @@ const solvedRing = (() => {
   };
 })();
 
-function fillHeatmap(root, days, noun) {
+// A wave of light crosses each heatmap once, the first time it is on screen,
+// and the numbers beside it count up in step with the wave.
+const SWEEP_DELAY_MS = 300;
+const SWEEP_COLUMN_MS = 45;
+const SWEEP_JITTER_MS = 110;
+const heatmapCounts = new Map();
+const heatmapObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach(({ isIntersecting, target: map }) => {
+    if (!isIntersecting) return;
+    observer.unobserve(map);
+    map.classList.replace('is-waiting', 'is-sweeping');
+    map.dataset.swept = '';
+    const duration = Math.ceil(map.children.length / 7) * SWEEP_COLUMN_MS;
+    heatmapCounts.get(map).forEach(([el, value]) => countTo(el, value, duration, { delay: SWEEP_DELAY_MS, ease: linear }));
+  });
+}, { threshold: 0.4 });
+
+function fillHeatmap(root, days, noun, counts = []) {
   const plural = (n) => `${n ? n.toLocaleString('en') : 'No'} ${noun}${n === 1 ? '' : 's'}`;
   const map = root.querySelector('.heatmap');
-  const summary = `${plural(days.reduce((sum, day) => sum + day.count, 0))} in the last 26 weeks`;
+  const total = days.reduce((sum, day) => sum + day.count, 0);
+  const summary = `${plural(total)} in the last 26 weeks`;
   map.setAttribute('aria-label', `Daily activity: ${summary}`);
   const label = root.querySelector('.heatmap-label');
-  if (label) label.textContent = summary;
-  map.replaceChildren(...days.map((day) => {
+  if (label && total) {
+    const number = label.querySelector('span') || document.createElement('span');
+    label.replaceChildren(number, summary.slice(summary.indexOf(' ')));
+    counts.push([number, total]);
+  } else if (label) {
+    label.textContent = summary;
+  }
+
+  heatmapCounts.set(map, counts);
+  if ('swept' in map.dataset) {
+    // Later refreshes just show the new data.
+    map.classList.remove('is-sweeping');
+    counts.forEach(([el, value]) => countTo(el, value, 350));
+  } else {
+    map.classList.add('is-waiting');
+    counts.forEach(([el, value]) => {
+      el.textContent = '0';
+      el.style.minWidth = `${value.toLocaleString('en').length}ch`; // no reflow while counting
+    });
+    heatmapObserver.observe(map);
+  }
+
+  map.replaceChildren(...days.map((day, i) => {
     const cell = document.createElement('i');
     const date = new Date(day.date).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
     cell.dataset.level = day.level;
+    const wave = SWEEP_DELAY_MS + Math.floor(i / 7) * SWEEP_COLUMN_MS + Math.random() * SWEEP_JITTER_MS;
+    cell.style.setProperty('--wave', `${Math.round(wave)}ms`);
     cell.dataset.tip = `${plural(day.count)}, ${date}`;
     return cell;
   }));
@@ -277,8 +321,8 @@ function fillHeatmap(root, days, noun) {
 
 const statRenderers = {
   github(root, data) {
-    fillCommon(root, { total: data.total, profile: `https://github.com/${data.user}`, latest: data.latest });
-    fillHeatmap(root, data.days, 'contribution');
+    fillCommon(root, { profile: `https://github.com/${data.user}`, latest: data.latest });
+    fillHeatmap(root, data.days, 'contribution', [[root.querySelector('[data-field="total"]'), data.total]]);
   },
   leetcode(root, data) {
     fillCommon(root, { profile: `https://leetcode.com/u/${data.user}`, latest: data.latest });
